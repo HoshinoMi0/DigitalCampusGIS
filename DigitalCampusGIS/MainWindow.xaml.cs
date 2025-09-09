@@ -149,9 +149,59 @@ namespace DigitalCampusGIS
       InitializeCategoryComboBoxes();
       PoiLayers = new ObservableCollection<LayerItem>();
       InitializePoiLayers(); // 根据预定义类别初始化
+
+      UpdateBreadcrumb();
     }
 
     #region 初始化模块
+
+    #region 更新路径导航
+    private void UpdateBreadcrumb(params string[] pathSegments)
+    {
+      breadcrumbPanel.Children.Clear();
+
+      // “主窗口”始终是第一个
+      var homeLink = new TextBlock();
+      if (pathSegments == null || pathSegments.Length == 0)
+      {
+        homeLink.Text = "主窗口";
+        homeLink.FontWeight = FontWeights.Bold;
+      }
+      else
+      {
+        var h = new Hyperlink(new Run("主窗口"));
+        h.Click += (s, e) => { /* 未来可用于导航返回主视图 */ };
+        homeLink.Inlines.Add(h);
+      }
+      breadcrumbPanel.Children.Add(homeLink);
+
+      // 添加其他路径段
+      if (pathSegments != null)
+      {
+        for (int i = 0; i < pathSegments.Length; i++)
+        {
+          // 添加分隔符
+          breadcrumbPanel.Children.Add(new TextBlock { Text = " > ", Margin = new Thickness(5, 0, 5, 0) });
+
+          var segmentTextBlock = new TextBlock();
+          if (i == pathSegments.Length - 1)
+          {
+            // 最后一个路径段是当前页面，加粗显示
+            segmentTextBlock.Text = pathSegments[i];
+            segmentTextBlock.FontWeight = FontWeights.Bold;
+          }
+          else
+          {
+            // 中间路径段作为链接
+            var h = new Hyperlink(new Run(pathSegments[i]));
+            // h.Click += ...; // 未来可以为每个层级添加返回逻辑
+            segmentTextBlock.Inlines.Add(h);
+          }
+          breadcrumbPanel.Children.Add(segmentTextBlock);
+        }
+      }
+    }
+    #endregion
 
     #region 初始化POI列表
     private void InitializePoiLayers()
@@ -1002,6 +1052,7 @@ namespace DigitalCampusGIS
     #region “校区管理”按钮点击事件处理程序
     private void ManageCampusesButton_Click(object sender, RoutedEventArgs e)
     {
+      UpdateBreadcrumb("校区管理");
       CampusManagementWindow managementWindow = new CampusManagementWindow(_campuses ?? new List<CampusData>());
       managementWindow.Owner = this;
 
@@ -1052,6 +1103,7 @@ namespace DigitalCampusGIS
       {
         Console.WriteLine("Campus management window cancelled.");
       }
+      UpdateBreadcrumb();
     }
     #endregion
 
@@ -1155,9 +1207,11 @@ namespace DigitalCampusGIS
     #region“帮助”按钮点击事件处理程序
     private void HelpButton_Click(object sender, RoutedEventArgs e)
     {
+      UpdateBreadcrumb("帮助");
       HelpWindow helpWindow = new HelpWindow();
       helpWindow.Owner = this;
       helpWindow.ShowDialog();
+      UpdateBreadcrumb();
     }
     #endregion
 
